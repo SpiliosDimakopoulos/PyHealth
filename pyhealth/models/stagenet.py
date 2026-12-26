@@ -334,6 +334,9 @@ class StageNet(BaseModel, Interpretable):
 
     """
 
+    # The interpretability methods build their masks with it too.
+    series_mask = staticmethod(get_series_mask)
+
     def __init__(
         self,
         dataset: SampleDataset,
@@ -395,6 +398,7 @@ class StageNet(BaseModel, Interpretable):
                     - "mask" (optional): the mask tensor of shape [batch, seq_len] or [batch, seq_len, inner_len] for nested sequences. 
                         If not in the processor schema, it can be provided as the last element of the feature tuple. 
                         If not provided, masks will be generated from the embedded values (non-zero entries are treated as valid).
+                        The embedding bias makes the padding of a numeric series nonzero, so pass ``series_mask`` of its raw values.
 
                 The label key should contain the true labels for loss computation.
 
@@ -546,7 +550,7 @@ class StageNet(BaseModel, Interpretable):
             ):
                 # The embedding bias makes padded steps nonzero, so take the mask
                 # from the raw values.
-                feature = feature + (get_series_mask(value),)
+                feature = feature + (self.series_mask(value),)
 
             value = self.embedding_model({feature_key: value})[feature_key]
             

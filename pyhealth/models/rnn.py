@@ -24,7 +24,7 @@ from pyhealth.processors import (
 )
 
 from .embedding import EmbeddingModel
-from .utils import mask_lengths
+from .utils import get_series_mask, mask_lengths
 from .sequence_embedding import (
     LevelEmbedding,
     MaskMode,
@@ -307,7 +307,7 @@ class RNN(BaseModel):
                 self.dataset.input_processors[feature_key].is_token()
             ):
                 # A biased projection maps zero padding to a nonzero vector.
-                mask = value.ne(0).any(dim=-1)
+                mask = get_series_mask(value)
             if mask is not None:
                 masks[feature_key] = mask
 
